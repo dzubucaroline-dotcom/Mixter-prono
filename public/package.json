@@ -1,15 +1,26 @@
 {
   "name": "mixter-prono",
   "version": "1.0.0",
-  "description": "Plateforme de pronostics football MIXTER PRONO",
+  "private": true,
+  "description": "MIXTER PRONO - plateforme de pronostics football assistés par IA",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
-    "express": "^4.21.2",
-    "express-session": "^1.18.1",
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@google/generative-ai": "^0.24.1",
+    "bcryptjs": "^2.4.3",
     "better-sqlite3": "^11.7.0",
-    "dotenv": "^16.4.7"
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "openai": "^4.77.0"
   }
 }
