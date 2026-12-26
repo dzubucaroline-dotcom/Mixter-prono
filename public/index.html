@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIXTER PRONO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#06132b;color:#f5f8ff;font-family:Arial,sans-serif}
+header{padding:18px;background:#050d20;border-bottom:1px solid #168cff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:30px;font-weight:900}
+.brand span{color:#ffd52e}
+main{max-width:1100px;margin:auto;padding:22px}
+.hero,.box{background:linear-gradient(145deg,#102b5a,#091b3b);border:1px solid #1d6fc4;border-radius:16px;padding:20px;margin-bottom:16px}
+.hero h1{font-size:clamp(26px,5vw,42px);margin:0 0 8px}
+.gold{color:#ffd52e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ai{padding:16px;background:#07152e;border:1px solid #278cff;border-radius:12px;text-align:center}
+.muted{color:#a9bad8;line-height:1.5}
+button{padding:11px 16px;border:0;border-radius:9px;background:#087cf5;color:white;font-weight:bold}
+input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #42618d;background:#06152e;color:white;margin:6px 0 12px}
+label{font-size:13px;color:#c4d9fa}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.msg{font-size:13px;color:#ffe58a}
+footer{text-align:center;padding:25px;color:#a9bad8;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div>
+<div class="brand">⚽ MIXTER <span>PRONO</span></div>
+<div class="muted">4 intelligences artificielles, une analyse, des décisions plus éclairées.</div>
+</div>
+<div class="muted">Accès libre · Sans compte</div>
+</header>
+<main>
+<section class="hero">
+<h1>Analyse intelligente,<br><span class="gold">pronostics plus éclairés.</span></h1>
+<p class="muted">Football · Analyses croisées · Historique vérifiable · Accès gratuit</p>
+<div class="grid">
+<div class="ai"><b>GPT</b><p class="muted">Statistiques</p></div>
+<div class="ai"><b>Claude</b><p class="muted">Tactique</p></div>
+<div class="ai"><b>Gemini</b><p class="muted">Informations & effectifs</p></div>
+<div class="ai"><b>Grok</b><p class="muted">Arbitrage indépendant</p></div>
+</div>
+</section>
+<div class="box">
+<h2>Matchs</h2>
+<p class="muted">Les vrais matchs apparaîtront après configuration d'un fournisseur de données sportives. Aucun faux pronostic n'est affiché.</p>
+<button id="loadFixtures">Charger les matchs du jour</button>
+<pre id="fixtures" class="muted"></pre>
+</div>
+<div class="row">
+<section class="box">
+<h2>Soumettre un match</h2>
+<form id="matchForm">
+<label>Équipe à domicile</label>
+<input name="home" required>
+<label>Équipe visiteuse</label>
+<input name="away" required>
+<label>Compétition</label>
+<select name="competition">
+<option>Premier League</option>
+<option>La Liga</option>
+<option>Serie A</option>
+<option>Bundesliga</option>
+<option>Ligue 1</option>
+<option>Ligue des champions</option>
+<option>Ligue Europa</option>
+<option>Ligue Conférence</option>
+</select>
+<button>Envoyer</button>
+</form>
+<p id="matchMsg" class="msg"></p>
+</section>
+<section class="box">
+<h2>Accès libre</h2>
+<p class="muted">Aucun compte n'est nécessaire pour consulter la plateforme ou soumettre un match.</p>
+</section>
+</div>
+<div class="box">
+<h2>Transparence</h2>
+<p class="muted">Les paris comportent un risque de perte. Aucune IA ne peut garantir un résultat. Les analyses ne seront publiées qu'avec des données vérifiées et leurs résultats seront archivés pour mesurer honnêtement leur précision.</p>
+</div>
+</main>
+<footer>© MIXTER PRONO · Plateforme en cours de configuration · Pas de gains garantis.</footer>
+<script>
+async function api(url,opts={}){
+const r=await fetch(url,{headers:{"Content-Type":"application/json"},...opts});
+const d=await r.json().catch(()=>({}));
+if(!r.ok)throw Error(d.error||"Erreur");
+return d
+}
+document.getElementById("matchForm").onsubmit=async e=>{
+e.preventDefault();
+const f=e.target;
+try{
+const d=await api("/api/submit-match",{method:"POST",body:JSON.stringify({home:f.home.value,away:f.away.value,competition:f.competition.value})});
+document.getElementById("matchMsg").textContent=d.message;
+f.reset()
+}catch(err){
+document.getElementById("matchMsg").textContent=err.message
+}
+};
+document.getElementById("loadFixtures").onclick=async()=>{
+const p=document.getElementById("fixtures");
+try{
+const d=await api("/api/fixtures");
+p.textContent=JSON.stringify(d.response||d,null,2)
+}catch(e){p.textContent=e.message}
+};
+</script>
+</body>
+</html>
